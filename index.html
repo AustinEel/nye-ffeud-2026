@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYE Cabin Superlative Feud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    if (typeof window !== 'undefined' && window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Oswald', 'sans-serif'],
+              sans: ['Inter', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --feud-navy: #040d30;
+      --feud-royal: #0c2c8a;
+      --feud-blue: #1545c4;
+      --feud-gold: #ffcc00;
+      --feud-gold-deep: #d99b00;
+      --feud-red: #e11d48;
+    }
+
+    .hidden { display: none !important; }
+    .font-display { font-family: 'Oswald', 'Arial Narrow', Impact, sans-serif; }
+    body {
+      background-color: #030921;
+      background-image:
+        radial-gradient(ellipse at 50% -10%, #1a47b8 0%, #091d5c 42%, #030921 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .feud-frame {
+      background: linear-gradient(180deg, #0b2470 0%, #05113d 100%);
+      border: 4px solid var(--feud-gold);
+      box-shadow:
+        0 0 0 3px rgba(255, 204, 0, 0.25),
+        0 18px 50px rgba(0, 0, 0, 0.65),
+        inset 0 2px 18px rgba(56, 189, 248, 0.2);
+    }
+
+    .feud-gold-text {
+      text-shadow: 0 2px 0 #7c4f00, 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .feud-shadow {
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .feud-tile-stage {
+      perspective: 900px;
+      height: 76px;
+    }
+
+    @media (min-width: 768px) {
+      .feud-tile-stage {
+        height: 82px;
+      }
+    }
+
+    .feud-tile-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .feud-tile-stage.revealed .feud-tile-inner {
+      transform: rotateX(180deg);
+    }
+
+    .feud-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .feud-face-front {
+      justify-content: center;
+      background: linear-gradient(180deg, #1d53d8 0%, #0d2b8a 55%, #071957 100%);
+      border: 2.5px solid #93c5fd;
+      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .feud-face-front:hover {
+      border-color: var(--feud-gold);
+      background: linear-gradient(180deg, #2563eb 0%, #1034a6 55%, #091f69 100%);
+    }
+
+    .feud-num-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #ffe57a, #eab308 70%, #a16207 100%);
+      color: #041038;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .feud-face-back {
+      transform: rotateX(180deg);
+      background: linear-gradient(180deg, #0b2478 0%, #051348 100%);
+      border: 2.5px solid var(--feud-gold);
+      box-shadow: inset 0 0 18px rgba(255, 204, 0, 0.18), 0 4px 14px rgba(0, 0, 0, 0.55);
+      justify-content: space-between;
+      padding: 0 0 0 16px;
+    }
+
+    .feud-pts-box {
+      height: 100%;
+      min-width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%);
+      color: #041038;
+      border-left: 2.5px solid #fff3b0;
+      padding: 0 10px;
+    }
+
+    .feud-tile-stage.empty-slot .feud-tile-inner {
+      cursor: default;
+      opacity: 0.42;
+    }
+
+    @keyframes strikePop {
+      0% { transform: scale(0.35) rotate(-8deg); opacity: 0; }
+      22% { transform: scale(1.12) rotate(0deg); opacity: 1; }
+      75% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.92); opacity: 0; }
+    }
+
+    .strike-pop {
+      animation: strikePop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .strike-x {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      color: #ff2e4c;
+      background: rgba(15, 0, 10, 0.88);
+      border: 6px solid #ff2e4c;
+      border-radius: 22px;
+      line-height: 1;
+      text-shadow: 0 0 24px rgba(255, 46, 76, 0.75);
+      box-shadow: 0 0 50px rgba(255, 46, 76, 0.55), inset 0 0 22px rgba(255, 46, 76, 0.35);
+    }
+
+    .bulb-strip {
+      background-image: radial-gradient(circle, rgba(255, 224, 102, 0.95) 2.5px, transparent 3px);
+      background-size: 20px 10px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+  </style>
+</head>
+<body class="font-sans selection:bg-yellow-400 selection:text-blue-950">
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-40 bg-[#030921]/92 backdrop-blur-md border-b border-yellow-400/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-300 via-yellow-400 to-amber-500 text-[#041038] flex items-center justify-center shadow-lg border-2 border-white">
+          <i class="fa-solid fa-trophy text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-xl sm:text-2xl tracking-wide text-yellow-400 leading-none feud-gold-text uppercase">
+            NYE Cabin Superlative Feud
+          </h1>
+          <p id="statusSubtitle" class="text-[11px] text-blue-200/80 mt-0.5">
+            Demo Survey Loaded · 10 Friends · 12 Prompts
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="demoToggleBtn" onclick="toggleDemoMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 border border-amber-400/60 text-amber-200 hover:bg-amber-500/35 transition">
+          <i class="fa-solid fa-flask mr-1"></i><span id="demoToggleLabel">Demo: ON</span>
+        </button>
+
+        <button id="scoreModeBtn" onclick="togglePointDisplay()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-900/70 border border-blue-500/50 text-blue-100 hover:bg-blue-800 transition" title="Toggle between scaled 100 pts and raw weighted 3/2/1 pts">
+          <i class="fa-solid fa-scale-balanced mr-1"></i><span id="scoreModeLabel">Scale: 100</span>
+        </button>
+
+        <button id="stealBtn" onclick="toggleStealMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-900/70 border border-blue-500/50 text-blue-100 hover:bg-blue-800 transition">
+          <i class="fa-solid fa-bolt mr-1"></i>Steal Mode
+        </button>
+
+        <button id="soundBtn" onclick="toggleSound()" class="w-8 h-8 rounded-lg bg-blue-900/70 border border-blue-500/50 text-yellow-300 hover:bg-blue-800 flex items-center justify-center transition" title="Toggle Sound">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-xs"></i>
+        </button>
+
+        <button onclick="openImportModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-400 hover:bg-yellow-300 text-[#041038] transition shadow">
+          <i class="fa-solid fa-file-import mr-1"></i>Import Form Votes
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GAME ARENA -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col gap-4">
+
+    <!-- SCOREBOARD + ROUND POT -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+      <!-- Team 1 -->
+      <div id="teamCard0" onclick="setActiveTeam(0)" class="md:col-span-4 cursor-pointer rounded-2xl p-3.5 bg-[#061547]/95 border-2 border-yellow-400 shadow-lg transition flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <input id="teamName0" type="text" value="Team Midnight" onclick="event.stopPropagation()" onchange="state.teams[0].name = this.value.trim() || 'Team 1'"
+            class="bg-transparent border-b border-transparent hover:border-blue-400/50 focus:border-yellow-400 focus:outline-none font-display font-bold text-lg sm:text-xl uppercase tracking-wide text-white w-full" />
+          <span id="teamTurnBadge0" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-yellow-400 text-[#041038] shrink-0">Active</span>
+        </div>
+        <div class="flex items-end justify-between mt-2">
+          <div id="teamScore0" class="font-display font-bold text-4xl sm:text-5xl text-yellow-400 feud-gold-text leading-none">0</div>
+          <div class="flex flex-wrap gap-1.5 justify-end" onclick="event.stopPropagation()">
+            <button onclick="awardRoundToTeam(0)" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#041038] font-bold text-[11px] uppercase tracking-wide shadow">
+              + Award Pot
+            </button>
+            <button onclick="adjustTeamScore(0, 10)" class="px-2 py-1 rounded-lg bg-blue-800 hover:bg-blue-700 text-xs font-bold">+10</button>
+            <button onclick="adjustTeamScore(0, -10)" class="px-2 py-1 rounded-lg bg-blue-950 hover:bg-blue-900 border border-blue-700 text-xs font-bold">-10</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Round Pot -->
+      <div class="md:col-span-4 rounded-2xl p-3 bg-gradient-to-b from-[#0b2373] to-[#040e34] border-2 border-yellow-400/80 shadow-xl flex flex-col items-center justify-center text-center relative overflow-hidden">
+        <div class="bulb-strip absolute inset-x-0 top-0 h-2.5 opacity-60"></div>
+        <div class="bulb-strip absolute inset-x-0 bottom-0 h-2.5 opacity-60"></div>
+        <p class="text-[11px] font-display uppercase tracking-[0.2em] text-blue-200 mt-1">
+          <span id="potModeLabel">Round Pot</span>
+        </p>
+        <div id="roundPotDisplay" class="font-display font-bold text-5xl sm:text-6xl text-yellow-400 feud-gold-text leading-none my-0.5">0</div>
+        <div class="flex items-center gap-2 mt-1">
+          <label class="text-[11px] text-blue-200">Multiplier:</label>
+          <select id="multiplierSelect" onchange="state.multiplier = Number(this.value) || 1; updatePotDisplay();"
+            class="bg-[#030b2b] border border-blue-600 rounded-md px-1.5 py-0.5 text-xs font-bold text-yellow-300 focus:outline-none">
+            <option value="1">1× Single</option>
+            <option value="2">2× Double</option>
+            <option value="3">3× Triple</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Team 2 -->
+      <div id="teamCard1" onclick="setActiveTeam(1)" class="md:col-span-4 cursor-pointer rounded-2xl p-3.5 bg-[#061547]/95 border-2 border-blue-700/70 shadow-lg transition flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <input id="teamName1" type="text" value="Team Champagne" onclick="event.stopPropagation()" onchange="state.teams[1].name = this.value.trim() || 'Team 2'"
+            class="bg-transparent border-b border-transparent hover:border-blue-400/50 focus:border-yellow-400 focus:outline-none font-display font-bold text-lg sm:text-xl uppercase tracking-wide text-white w-full" />
+          <span id="teamTurnBadge1" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-yellow-400 text-[#041038] shrink-0">Active</span>
+        </div>
+        <div class="flex items-end justify-between mt-2">
+          <div id="teamScore1" class="font-display font-bold text-4xl sm:text-5xl text-yellow-400 feud-gold-text leading-none">0</div>
+          <div class="flex flex-wrap gap-1.5 justify-end" onclick="event.stopPropagation()">
+            <button onclick="awardRoundToTeam(1)" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#041038] font-bold text-[11px] uppercase tracking-wide shadow">
+              + Award Pot
+            </button>
+            <button onclick="adjustTeamScore(1, 10)" class="px-2 py-1 rounded-lg bg-blue-800 hover:bg-blue-700 text-xs font-bold">+10</button>
+            <button onclick="adjustTeamScore(1, -10)" class="px-2 py-1 rounded-lg bg-blue-950 hover:bg-blue-900 border border-blue-700 text-xs font-bold">-10</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEAL BANNER -->
+    <div id="stealBanner" class="hidden rounded-xl bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 border-2 border-yellow-300 px-4 py-2 text-center shadow-lg">
+      <p class="font-display font-bold uppercase tracking-[0.2em] text-sm sm:text-base text-white">
+        <i class="fa-solid fa-bolt text-yellow-300 mr-1.5"></i>
+        Steal Opportunity! Correct guess steals the entire pot for <span id="stealTeamName" class="text-yellow-300 underline"></span>!
+      </p>
+    </div>
+
+    <!-- MAIN FEUD BOARD -->
+    <section class="feud-frame rounded-3xl p-4 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 pb-3 border-b border-blue-400/25">
+        <div class="flex items-center gap-2.5">
+          <button onclick="changePrompt(-1)" class="w-9 h-9 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-400/40 text-yellow-300 flex items-center justify-center shrink-0 transition" title="Previous Prompt">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <select id="promptSelect" onchange="selectPrompt(Number(this.value))"
+            class="flex-1 min-w-[210px] max-w-md bg-[#030b2b] border border-yellow-400/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-yellow-300 focus:outline-none focus:border-yellow-300">
+          </select>
+          <button onclick="changePrompt(1)" class="w-9 h-9 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-400/40 text-yellow-300 flex items-center justify-center shrink-0 transition" title="Next Prompt">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="ballotCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-950 border border-blue-500/40 text-blue-200">
+            Demo Survey
+          </span>
+          <button onclick="revealAllAnswers()" class="px-3 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-700 border border-blue-400/40 text-xs font-bold text-white transition">
+            <i class="fa-solid fa-eye mr-1"></i>Reveal All
+          </button>
+          <button onclick="resetCurrentRound()" class="px-3 py-1.5 rounded-lg bg-blue-950 hover:bg-blue-900 border border-blue-500/40 text-xs font-semibold text-blue-200 transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Reset Round
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center mb-5 px-2">
+        <p id="promptLabel" class="font-display text-xs sm:text-sm uppercase tracking-[0.25em] text-yellow-300/90 mb-1">
+          Superlative #1 of 12
+        </p>
+        <h2 id="promptText" class="font-display font-bold text-2xl sm:text-4xl md:text-[2.6rem] uppercase text-white feud-shadow leading-tight">
+          Most likely to sleep through midnight
+        </h2>
+      </div>
+
+      <div id="feudBoardGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5 max-w-5xl mx-auto"></div>
+
+      <div class="mt-5 pt-4 border-t border-blue-400/25 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="font-display text-xs uppercase tracking-widest text-blue-200">Strikes:</span>
+          <div id="strikeIndicators" class="flex items-center gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="triggerStrike()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-sm uppercase tracking-wider shadow-lg transition active:scale-95">
+            <i class="fa-solid fa-xmark mr-1.5"></i>Strike! (X)
+          </button>
+          <button onclick="clearStrikes()" class="px-3 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-500/40 text-xs font-semibold text-blue-200 transition">
+            Clear X's
+          </button>
+          <button onclick="nextRoundClean()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#041038] font-display font-bold text-sm uppercase tracking-wider shadow-lg transition">
+            Next Prompt <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOST QUICK ACTIONS BAR -->
+    <section class="flex flex-wrap items-center justify-between gap-2 text-xs text-blue-200/80 px-1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-blue-950 border border-blue-600/50 text-yellow-300 font-mono text-[10px]">1–5</kbd> Reveal Answer</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-blue-950 border border-blue-600/50 text-yellow-300 font-mono text-[10px]">X</kbd> Strike</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-blue-950 border border-blue-600/50 text-yellow-300 font-mono text-[10px]">S</kbd> Steal Mode</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-blue-950 border border-blue-600/50 text-yellow-300 font-mono text-[10px]">←/→</kbd> Change Prompt</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="crownWinner()" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-yellow-400/60 text-yellow-300 hover:bg-amber-500/35 font-semibold transition">
+          <i class="fa-solid fa-crown mr-1"></i>Crown Winner
+        </button>
+        <button onclick="resetAllScores()" class="px-3 py-1 rounded-lg bg-blue-950 border border-blue-700 text-blue-200 hover:bg-blue-900 font-semibold transition">
+          Reset Scores
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- STRIKE XXX OVERLAY -->
+  <div id="strikeOverlay" class="hidden fixed inset-0 z-[100] flex items-center justify-center pointer-events-none px-4">
+    <div id="strikeOverlayBox" class="flex items-center justify-center gap-3 sm:gap-5"></div>
+  </div>
+
+  <!-- WINNER BANNER -->
+  <div id="winnerBanner" class="hidden fixed inset-x-0 top-20 z-[110] flex justify-center px-4 pointer-events-none">
+    <div class="bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 text-[#041038] px-8 py-4 rounded-2xl shadow-2xl border-4 border-white text-center pointer-events-auto">
+      <p class="font-display text-xs tracking-[0.25em] uppercase font-bold">NYE Cabin Feud Champion</p>
+      <p id="winnerText" class="font-display font-bold text-3xl sm:text-4xl uppercase mt-0.5"></p>
+      <button onclick="document.getElementById('winnerBanner').classList.add('hidden')" class="mt-2 text-xs font-bold underline">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- IMPORT / SETTINGS MODAL -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#06123d] border-2 border-yellow-400/70 rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-yellow-400 uppercase tracking-wide">Import Google Form Votes</h2>
+          <p class="text-xs text-blue-200/80">Single-tab fetch in Zero-Spoiler Mode directly from <strong>Form Responses 1</strong> or <strong>BOARD TALLY</strong>.</p>
+        </div>
+        <button onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Google Sheet Import -->
+      <div class="bg-[#030924] border border-blue-700/60 rounded-xl p-4 mb-4">
+        <label class="block font-display text-xs tracking-widest uppercase text-yellow-400 mb-1.5">1. Connected Google Sheet</label>
+        <p class="text-[11px] text-blue-200/80 mb-2">
+          Works with <strong>any</strong> Google Sheet URL or ID (pre-filled with your NYE Cabin sheet ID for convenience). Ensure the sheet is set to <em>Anyone with the link can view</em>.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2 mb-2.5">
+          <input id="sheetUrlInput" type="text" value="1jH7IVDCMZGPttkNe8u69uvHl6HGXgxW3qmimfF0CAiM" placeholder="Paste Google Sheet URL or Sheet ID..."
+            class="flex-1 px-3 py-2 rounded-lg bg-[#07164d] border border-blue-600/70 text-sm text-white placeholder-blue-300/40 focus:outline-none focus:border-yellow-400" />
+          <select id="sourceTabSelect"
+            class="px-3 py-2 rounded-lg bg-[#07164d] border border-blue-600/70 text-sm font-semibold text-yellow-300 focus:outline-none focus:border-yellow-400">
+            <option value="Form Responses 1">Form Responses 1</option>
+            <option value="BOARD TALLY">BOARD TALLY</option>
+          </select>
+        </div>
+        <button onclick="importFromGoogleSheet()" class="w-full sm:w-auto px-5 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-[#041038] font-bold text-sm whitespace-nowrap transition shadow">
+          <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>Fetch Votes (Zero-Spoiler)
+        </button>
+        <p class="text-[10px] text-blue-300/75 mt-2.5">
+          <strong>Form Responses 1:</strong> reads anonymous <code>Timestamp, Pick 1, Pick 2, Pick 3 × 12</code> (also supports optional <code>Your Name</code>) and applies 3 / 2 / 1 weights client-side.<br />
+          <strong>BOARD TALLY:</strong> reads the sheet's live formula totals directly. Answers stay hidden until revealed!
+        </p>
+      </div>
+
+      <!-- Status Box -->
+      <div id="importStatus" class="hidden rounded-xl p-3 text-xs font-semibold mb-4 border"></div>
+
+      <!-- Footer Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-blue-800/70">
+        <button onclick="useDemoSurvey()" class="px-3.5 py-2 rounded-lg bg-blue-950 border border-blue-600 text-blue-100 hover:bg-blue-900 text-xs font-semibold">
+          Load Demo Votes
+        </button>
+        <button onclick="closeImportModal()" class="px-5 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-[#041038] font-bold text-xs uppercase tracking-wider">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & CANONICAL ROSTER
+    // =========================================================================
+    // Strictly for built-in Demo Mode preview before importing a Google Sheet
+    const DEMO_PROMPTS = [
+      "Most likely to sleep through midnight",
+      "Most likely to turn a chill dinner into a debate",
+      "Best dressed at the cabin",
+      "Most likely to survive a zombie apocalypse",
+      "Most likely to go for a 6am workout or run on New Year's Day",
+      "Most likely to leave someone on read for 3 days",
+      "Most likely to impulse-buy something absurd at 2am",
+      "Most likely to bring the best food or snacks",
+      "Biggest main-character energy",
+      "Most likely to get lost even with Google Maps",
+      "Most likely to accidentally go viral",
+      "Most likely to make a spreadsheet itinerary down to the minute"
+    ];
+
+    const DEMO_SURVEY_RAW = [
+      [["Mike", 11], ["Benson", 8], ["Nipul", 6], ["Hank", 4], ["Kellie", 3]],
+      [["Austin C", 12], ["Hank", 9], ["Mike", 5], ["Austin D", 4], ["Grace", 2]],
+      [["Grace", 14], ["Lydia", 9], ["Jeanette", 6], ["Kellie", 4], ["Austin D", 3]],
+      [["Austin C", 11], ["Lydia", 9], ["Benson", 7], ["Nipul", 4], ["Hank", 3]],
+      [["Austin C", 15], ["Lydia", 8], ["Grace", 6], ["Austin D", 3], ["Benson", 2]],
+      [["Mike", 13], ["Kellie", 8], ["Benson", 6], ["Nipul", 4], ["Hank", 2]],
+      [["Hank", 12], ["Mike", 9], ["Benson", 7], ["Kellie", 5], ["Jeanette", 2]],
+      [["Jeanette", 13], ["Grace", 9], ["Austin D", 7], ["Lydia", 5], ["Nipul", 2]],
+      [["Grace", 11], ["Hank", 9], ["Jeanette", 7], ["Kellie", 5], ["Austin C", 3]],
+      [["Benson", 12], ["Mike", 8], ["Kellie", 7], ["Jeanette", 4], ["Nipul", 2]],
+      [["Jeanette", 11], ["Grace", 9], ["Hank", 7], ["Benson", 5], ["Kellie", 3]],
+      [["Austin C", 14], ["Austin D", 9], ["Lydia", 7], ["Nipul", 5], ["Grace", 2]]
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      isDemoMode: true,
+      scaleTo100: true,
+      soundEnabled: true,
+      currentPromptIndex: 0,
+      multiplier: 1,
+      activeTeam: 0,
+      stealMode: false,
+      strikes: 0,
+      revealed: {},
+      teams: [
+        { name: "Team Midnight", score: 0 },
+        { name: "Team Champagne", score: 0 }
+      ],
+      prompts: [],
+      livePrompts: null,
+      liveSourceLabel: ""
+    };
+
+    let audioCtx = null;
+    let strikeTimer = null;
+
+    // =========================================================================
+    // SCALING & NORMALIZATION
+    // =========================================================================
+    function scaleAnswers(entries) {
+      const totalRaw = entries.reduce((sum, e) => sum + e.rawPts, 0);
+      if (totalRaw <= 0) return entries.map(e => ({ ...e, scaledPts: 0 }));
+
+      const exact = entries.map(e => ({
+        ...e,
+        rawScaled: (e.rawPts / totalRaw) * 100,
+        floorVal: Math.floor((e.rawPts / totalRaw) * 100)
+      }));
+      const remainder = 100 - exact.reduce((s, e) => s + e.floorVal, 0);
+      const order = exact
+        .map((e, i) => ({ i, frac: e.rawScaled - e.floorVal }))
+        .sort((a, b) => b.frac - a.frac);
+      for (let k = 0; k < remainder; k++) {
+        exact[order[k].i].floorVal += 1;
+      }
+      return exact.map(e => ({ name: e.name, rawPts: e.rawPts, scaledPts: e.floorVal }));
+    }
+
+    function buildDemoPrompts() {
+      return DEMO_PROMPTS.map((text, idx) => {
+        const entries = DEMO_SURVEY_RAW[idx].map(([name, rawPts]) => ({ name, rawPts }));
+        return { number: idx + 1, text, answers: scaleAnswers(entries) };
+      });
+    }
+
+    function normalizeDynamicName(raw, canonicalMap) {
+      const cleaned = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return '';
+      const key = cleaned.toLowerCase();
+      if (!canonicalMap.has(key)) {
+        canonicalMap.set(key, cleaned);
+      }
+      return canonicalMap.get(key);
+    }
+
+    // =========================================================================
+    // WEB AUDIO SFX
+    // =========================================================================
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function sfxDing() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [880, 1174.66].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+        gain.gain.setValueAtTime(0.18, now + i * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + 0.48);
+      });
+    }
+
+    function sfxBuzzer() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [130, 138].forEach(freq => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      });
+    }
+
+    function sfxFanfare() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.16, now + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.5);
+      });
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').className = state.soundEnabled
+        ? 'fa-solid fa-volume-high text-xs'
+        : 'fa-solid fa-volume-xmark text-xs text-rose-400';
+    }
+
+    // =========================================================================
+    // CSV PARSING & SINGLE-TAB GOOGLE FORM / BOARD TALLY IMPORT
+    // =========================================================================
+    function extractSheetId(input) {
+      const cleaned = String(input || '').trim();
+      if (!cleaned) return '';
+      if (/\/spreadsheets\/d\/e\//i.test(cleaned)) return '';
+      const m = cleaned.match(/\/d\/([a-zA-Z0-9-_]{20,})/);
+      if (m) return m[1];
+      return /^[a-zA-Z0-9-_]{20,}$/.test(cleaned) ? cleaned : '';
+    }
+
+    function parseCsvRows(text) {
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        if (ch === '"' && inQuotes && cleanText[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && cleanText[i + 1] === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = []; cell = '';
+        } else { cell += ch; }
+      }
+      if (cell.length || row.length) {
+        row.push(cell.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    // Dynamically parses ANY Google Form Responses CSV (no hardcoded prompts or player names)
+    function parseFormResponsesCsv(rows) {
+      const rawHeaders = rows[0] || [];
+      const promptMap = new Map();
+      const pickColumns = [];
+      const canonicalNames = new Map();
+
+      // Match headers containing Pick 1/2/3 suffixes (e.g., "[Pick 1]", "(Pick 2)", "- Pick 3")
+      rawHeaders.forEach((h, colIdx) => {
+        const trimmed = String(h || '').trim();
+        const low = trimmed.toLowerCase();
+        if (!trimmed || low.includes('timestamp') || low.includes('email') || low === 'your name' || low === 'name') return;
+        const m = trimmed.match(/(?:\[|\(|\s[-–—]\s)\s*pick\s*([123])\s*(?:\]|\))?\s*$/i);
+        if (!m) return;
+        const pickNum = Number(m[1]);
+        const weight = pickNum === 1 ? 3 : pickNum === 2 ? 2 : 1;
+        const numMatch = trimmed.match(/^(\d+)[\.\)]\s*/);
+        const cleanedTitle = trimmed
+          .replace(/^\d+[\.\)]\s*/, '')
+          .replace(/\s*(?:\[|\(|[-–—])\s*pick\s*[123]\s*(?:\]|\))?\s*$/i, '')
+          .trim();
+        const key = cleanedTitle.toLowerCase() || (numMatch ? `prompt-${numMatch[1]}` : `col-${colIdx}`);
+        if (!promptMap.has(key)) {
+          promptMap.set(key, {
+            number: promptMap.size + 1,
+            text: cleanedTitle || `Superlative #${promptMap.size + 1}`,
+            counts: {}
+          });
+        }
+        pickColumns.push({ colIdx, key, weight });
+      });
+
+      const dataRows = rows.slice(1).filter(r => r.some(c => String(c || '').trim() !== ''));
+      let prompts;
+
+      if (pickColumns.length > 0) {
+        dataRows.forEach(r => {
+          pickColumns.forEach(({ colIdx, key, weight }) => {
+            const name = normalizeDynamicName(r[colIdx], canonicalNames);
+            if (!name) return;
+            const entry = promptMap.get(key);
+            entry.counts[name] = (entry.counts[name] || 0) + weight;
+          });
+        });
+        prompts = Array.from(promptMap.values());
+      } else {
+        // Positional fallback: group every 3 non-metadata columns into Pick 1 (3), Pick 2 (2), Pick 3 (1)
+        const voteCols = [];
+        rawHeaders.forEach((h, idx) => {
+          const low = String(h || '').toLowerCase().trim();
+          if (low.includes('timestamp') || low.includes('email') || low === 'your name' || low === 'name') return;
+          voteCols.push(idx);
+        });
+        const promptCount = Math.floor(voteCols.length / 3);
+        prompts = [];
+        for (let p = 0; p < promptCount; p++) {
+          const title = String(rawHeaders[voteCols[p * 3]] || '')
+            .replace(/^\d+[\.\)]\s*/, '')
+            .trim() || `Superlative #${p + 1}`;
+          prompts.push({ number: p + 1, text: title, counts: {} });
+        }
+        dataRows.forEach(r => {
+          for (let p = 0; p < promptCount; p++) {
+            const c1 = voteCols[p * 3];
+            const c2 = voteCols[p * 3 + 1];
+            const c3 = voteCols[p * 3 + 2];
+            [[c1, 3], [c2, 2], [c3, 1]].forEach(([colIdx, weight]) => {
+              const name = normalizeDynamicName(r[colIdx], canonicalNames);
+              if (!name) return;
+              prompts[p].counts[name] = (prompts[p].counts[name] || 0) + weight;
+            });
+          }
+        });
+      }
+
+      const formatted = prompts.map((p, idx) => {
+        const ranked = Object.entries(p.counts)
+          .map(([name, rawPts]) => ({ name, rawPts }))
+          .filter(e => e.rawPts > 0)
+          .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
+          .slice(0, 5);
+        return { number: idx + 1, text: p.text, answers: scaleAnswers(ranked) };
+      });
+
+      return {
+        prompts: formatted,
+        responseCount: dataRows.length,
+        playerCount: canonicalNames.size,
+        hasVotes: formatted.some(p => p.answers.length > 0)
+      };
+    }
+
+    // Dynamically parses ANY BOARD TALLY CSV (any number of prompts, any player column names)
+    function parseBoardTallyCsv(rows) {
+      const header = (rows[0] || []).map(h => String(h || '').trim());
+      const numColIdx = header.findIndex(h => /^prompt\s*#?$|^#$|^round\s*#?$/i.test(h));
+      const textColIdx = header.findIndex(h => /superlative|question|prompt/i.test(h) && !/^prompt\s*#?$|^#$/i.test(h));
+      const resolvedNumIdx = numColIdx >= 0 ? numColIdx : 0;
+      const resolvedTextIdx = textColIdx >= 0 ? textColIdx : (resolvedNumIdx === 0 ? 1 : 0);
+
+      const canonicalNames = new Map();
+      const playerCols = [];
+      header.forEach((h, idx) => {
+        if (idx === resolvedNumIdx || idx === resolvedTextIdx) return;
+        const low = h.toLowerCase();
+        if (!h || low.includes('total') || low === 'sum') return;
+        const norm = normalizeDynamicName(h, canonicalNames);
+        if (norm) playerCols.push({ idx, name: norm });
+      });
+
+      const formatted = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const firstLow = String(r[resolvedNumIdx] || '').toLowerCase().trim();
+        const secondLow = String(r[resolvedTextIdx] || '').toLowerCase().trim();
+        if (firstLow.includes('total') || secondLow.includes('total across') || secondLow === 'total') continue;
+        const promptText = String(r[resolvedTextIdx] || '').trim();
+        if (!promptText && !firstLow) continue;
+
+        const ranked = playerCols
+          .map(pc => ({ name: pc.name, rawPts: Number(String(r[pc.idx] || '').replace(/,/g, '')) || 0 }))
+          .filter(e => e.rawPts > 0)
+          .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
+          .slice(0, 5);
+
+        formatted.push({
+          number: formatted.length + 1,
+          text: promptText || `Superlative #${formatted.length + 1}`,
+          answers: scaleAnswers(ranked)
+        });
+      }
+
+      const maxRowTotal = formatted.reduce(
+        (m, p) => Math.max(m, p.answers.reduce((s, a) => s + a.rawPts, 0)),
+        0
+      );
+      return {
+        prompts: formatted,
+        responseCount: Math.round(maxRowTotal / 6),
+        playerCount: playerCols.length,
+        hasVotes: formatted.some(p => p.answers.length > 0)
+      };
+    }
+
+    async function importFromGoogleSheet() {
+      const raw = document.getElementById('sheetUrlInput').value;
+      const sheetId = extractSheetId(raw);
+      const tabName = document.getElementById('sourceTabSelect').value;
+
+      if (!sheetId) {
+        showImportStatus('Please paste a valid Google Sheet URL (not a /d/e/ publish link) or Sheet ID.', true);
+        return;
+      }
+
+      showImportStatus(`Fetching "${tabName}" in Zero-Spoiler Mode...`);
+
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          showImportStatus(`Fetch failed (HTTP ${res.status}). Confirm the sheet is shared as "Anyone with the link can view."`, true);
+          return;
+        }
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        const text = await res.text();
+        if (ct.includes('text/html') || text.trimStart().startsWith('<')) {
+          showImportStatus('Google returned an auth/HTML page instead of CSV. Share the sheet as "Anyone with the link can view."', true);
+          return;
+        }
+
+        const rows = parseCsvRows(text);
+        if (rows.length === 0) {
+          showImportStatus(`"${tabName}" returned an empty CSV.`, true);
+          return;
+        }
+        if ((rows[0][0] || '').toLowerCase().includes('nye cabin superlative feud')) {
+          showImportStatus(`Tab "${tabName}" fell back to START HERE. Double-check the exact tab name in your Google Sheet.`, true);
+          return;
+        }
+
+        const hasPickSuffix = rows[0].some(c => /pick\s*[123]/i.test(c));
+        const isBoardTally = tabName.toLowerCase().includes('tally') ||
+          (!hasPickSuffix && rows[0].some(c => /superlative/i.test(c)));
+
+        const parsed = isBoardTally ? parseBoardTallyCsv(rows) : parseFormResponsesCsv(rows);
+        state.livePrompts = parsed.prompts;
+
+        if (!parsed.hasVotes) {
+          showImportStatus(`Connected to "${tabName}" cleanly, but 0 votes have been submitted yet! Staying in Demo Mode until friends submit the Google Form.`, false);
+          state.isDemoMode = true;
+          updateDemoToggleUI();
+          updateSubtitle();
+          return;
+        }
+
+        state.isDemoMode = false;
+        state.prompts = parsed.prompts;
+        state.currentPromptIndex = 0;
+        state.liveSourceLabel = isBoardTally
+          ? `BOARD TALLY (~${parsed.responseCount} ballots)`
+          : `${parsed.responseCount} Form Response${parsed.responseCount === 1 ? '' : 's'}`;
+        state.revealed = {};
+        state.strikes = 0;
+        updateDemoToggleUI();
+        populatePromptDropdown();
+        renderBoard();
+        updateSubtitle();
+        showImportStatus(`Zero-Spoiler Import Complete: loaded ${state.liveSourceLabel} across ${parsed.prompts.length} prompts. Answers remain hidden until revealed!`);
+      } catch (err) {
+        showImportStatus(`Could not fetch "${tabName}" (${err?.message || 'network/CORS error'}). Confirm the sheet is shared publicly.`, true);
+      }
+    }
+
+    function showImportStatus(msg, isError = false) {
+      const box = document.getElementById('importStatus');
+      box.classList.remove('hidden');
+      box.className = isError
+        ? 'rounded-xl p-3 text-xs font-semibold mb-4 border bg-rose-950/70 border-rose-700 text-rose-200'
+        : 'rounded-xl p-3 text-xs font-semibold mb-4 border bg-emerald-950/70 border-emerald-700 text-emerald-200';
+      box.textContent = msg;
+    }
+
+    function openImportModal() { document.getElementById('importModal').classList.remove('hidden'); }
+    function closeImportModal() { document.getElementById('importModal').classList.add('hidden'); }
+
+    function useDemoSurvey() {
+      state.isDemoMode = true;
+      state.prompts = buildDemoPrompts();
+      state.revealed = {};
+      state.strikes = 0;
+      state.stealMode = false;
+      updateDemoToggleUI();
+      populatePromptDropdown();
+      renderBoard();
+      updateSubtitle();
+      showImportStatus('Loaded Demo Survey votes across all 12 superlatives.');
+    }
+
+    function toggleDemoMode() {
+      if (state.isDemoMode) {
+        if (!state.livePrompts || !state.livePrompts.some(p => p.answers.length > 0)) {
+          openImportModal();
+          showImportStatus('Import submitted votes from Form Responses 1 or BOARD TALLY first to exit Demo Mode.', false);
+          return;
+        }
+        state.isDemoMode = false;
+        state.prompts = state.livePrompts;
+      } else {
+        state.isDemoMode = true;
+        state.prompts = buildDemoPrompts();
+      }
+      state.revealed = {};
+      state.strikes = 0;
+      state.stealMode = false;
+      updateDemoToggleUI();
+      populatePromptDropdown();
+      renderBoard();
+      updateSubtitle();
+    }
+
+    function updateDemoToggleUI() {
+      const btn = document.getElementById('demoToggleBtn');
+      const lbl = document.getElementById('demoToggleLabel');
+      if (state.isDemoMode) {
+        lbl.textContent = 'Demo: ON';
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 border border-amber-400/60 text-amber-200 hover:bg-amber-500/35 transition';
+      } else {
+        lbl.textContent = 'Live Votes';
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 hover:bg-emerald-500/35 transition';
+      }
+    }
+
+    function updateSubtitle() {
+      const sub = document.getElementById('statusSubtitle');
+      const badge = document.getElementById('ballotCountBadge');
+      if (state.isDemoMode) {
+        sub.textContent = `Demo Survey Loaded · ${state.prompts.length} Prompts`;
+        badge.textContent = 'Demo Survey';
+      } else {
+        sub.textContent = `Live Votes (${state.liveSourceLabel}) · ${state.prompts.length} Prompts`;
+        badge.textContent = state.liveSourceLabel;
+      }
+    }
+
+    // =========================================================================
+    // BOARD RENDERING & GAMEPLAY
+    // =========================================================================
+    function populatePromptDropdown() {
+      const sel = document.getElementById('promptSelect');
+      sel.innerHTML = state.prompts.map((p, idx) =>
+        `<option value="${idx}">#${p.number}: ${escapeHtml(p.text)}</option>`
+      ).join('');
+      sel.value = String(state.currentPromptIndex);
+    }
+
+    function getDisplayPoints(ans) {
+      return state.scaleTo100 ? ans.scaledPts : ans.rawPts;
+    }
+
+    function renderBoard() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return;
+
+      document.getElementById('promptSelect').value = String(state.currentPromptIndex);
+      document.getElementById('promptLabel').textContent = `Round ${state.currentPromptIndex + 1} of ${state.prompts.length}`;
+      document.getElementById('promptText').textContent = prompt.text;
+
+      const grid = document.getElementById('feudBoardGrid');
+      grid.innerHTML = '';
+
+      const validAnswers = (prompt.answers || []).filter(a => a && a.rawPts > 0).slice(0, 5);
+      const slotCount = validAnswers.length;
+
+      if (slotCount === 0) {
+        grid.className = 'grid grid-cols-1 max-w-2xl mx-auto';
+        const empty = document.createElement('div');
+        empty.className = 'rounded-xl border border-blue-400/30 bg-[#030b2b]/70 py-8 text-center text-sm text-blue-200/80';
+        empty.textContent = 'No votes recorded for this prompt yet.';
+        grid.appendChild(empty);
+        renderStrikes();
+        updatePotDisplay();
+        updateStealUI();
+        updateTeamUI();
+        return;
+      }
+
+      grid.className = slotCount === 1
+        ? 'grid grid-cols-1 gap-3 max-w-2xl mx-auto'
+        : 'grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5 max-w-5xl mx-auto';
+
+      const half = Math.ceil(slotCount / 2);
+      const visualOrder = [];
+      for (let r = 0; r < half; r++) {
+        visualOrder.push(r);
+        if (r + half < slotCount) visualOrder.push(r + half);
+      }
+
+      visualOrder.forEach(slotIdx => {
+        const ans = validAnswers[slotIdx];
+        const key = `${state.currentPromptIndex}|${slotIdx}`;
+        const isRev = !!state.revealed[key];
+
+        const stage = document.createElement('div');
+        stage.className = `feud-tile-stage ${isRev ? 'revealed' : ''}`;
+
+        const pts = getDisplayPoints(ans);
+        const ptsLabel = state.scaleTo100 ? 'PTS' : 'WT';
+        stage.onclick = () => toggleReveal(slotIdx);
+        stage.innerHTML = `
+          <div class="feud-tile-inner">
+            <div class="feud-face feud-face-front">
+              <span class="feud-num-badge">${slotIdx + 1}</span>
+            </div>
+            <div class="feud-face feud-face-back">
+              <span class="font-display font-bold text-xl sm:text-2xl uppercase text-white feud-shadow truncate pr-3">
+                ${escapeHtml(ans.name)}
+              </span>
+              <div class="feud-pts-box">
+                <span class="font-display font-bold text-2xl sm:text-3xl leading-none">${pts}</span>
+                <span class="text-[9px] font-extrabold tracking-widest uppercase">${ptsLabel}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(stage);
+      });
+
+      renderStrikes();
+      updatePotDisplay();
+      updateStealUI();
+      updateTeamUI();
+    }
+
+    function toggleReveal(slotIdx) {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt || !prompt.answers[slotIdx]) return;
+      const key = `${state.currentPromptIndex}|${slotIdx}`;
+      const willReveal = !state.revealed[key];
+      state.revealed[key] = willReveal;
+      if (willReveal) sfxDing();
+      renderBoard();
+    }
+
+    function revealAllAnswers() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return;
+      let playedSound = false;
+      prompt.answers.forEach((_, idx) => {
+        const key = `${state.currentPromptIndex}|${idx}`;
+        if (!state.revealed[key]) {
+          state.revealed[key] = true;
+          playedSound = true;
+        }
+      });
+      if (playedSound) sfxDing();
+      renderBoard();
+    }
+
+    function computeCurrentPot() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return 0;
+      let rawSum = 0;
+      prompt.answers.forEach((ans, idx) => {
+        if (state.revealed[`${state.currentPromptIndex}|${idx}`]) {
+          rawSum += getDisplayPoints(ans);
+        }
+      });
+      return rawSum * state.multiplier;
+    }
+
+    function updatePotDisplay() {
+      document.getElementById('roundPotDisplay').textContent = computeCurrentPot();
+      document.getElementById('potModeLabel').textContent =
+        state.multiplier > 1 ? `Round Pot (${state.multiplier}×)` : 'Round Pot';
+    }
+
+    function togglePointDisplay() {
+      state.scaleTo100 = !state.scaleTo100;
+      document.getElementById('scoreModeLabel').textContent = state.scaleTo100 ? 'Scale: 100' : 'Raw: 3/2/1';
+      renderBoard();
+    }
+
+    function setActiveTeam(idx) {
+      state.activeTeam = idx;
+      updateTeamUI();
+      updateStealUI();
+    }
+
+    function updateTeamUI() {
+      [0, 1].forEach(idx => {
+        const card = document.getElementById(`teamCard${idx}`);
+        const badge = document.getElementById(`teamTurnBadge${idx}`);
+        const score = document.getElementById(`teamScore${idx}`);
+        score.textContent = state.teams[idx].score;
+        const isActive = state.activeTeam === idx;
+        card.className = isActive
+          ? 'md:col-span-4 cursor-pointer rounded-2xl p-3.5 bg-[#0a2166]/95 border-2 border-yellow-400 shadow-[0_0_24px_rgba(255,204,0,0.28)] transition flex flex-col justify-between'
+          : 'md:col-span-4 cursor-pointer rounded-2xl p-3.5 bg-[#061547]/90 border-2 border-blue-700/60 shadow-lg transition flex flex-col justify-between';
+        badge.classList.toggle('hidden', !isActive);
+      });
+    }
+
+    function awardRoundToTeam(teamIdx) {
+      const pot = computeCurrentPot();
+      if (pot <= 0) return;
+      state.teams[teamIdx].score += pot;
+      state.stealMode = false;
+      sfxFanfare();
+      updateTeamUI();
+      updateStealUI();
+    }
+
+    function adjustTeamScore(teamIdx, delta) {
+      state.teams[teamIdx].score = Math.max(0, state.teams[teamIdx].score + delta);
+      updateTeamUI();
+    }
+
+    function toggleStealMode() {
+      state.stealMode = !state.stealMode;
+      if (state.stealMode) {
+        state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+      }
+      updateTeamUI();
+      updateStealUI();
+    }
+
+    function updateStealUI() {
+      const banner = document.getElementById('stealBanner');
+      const btn = document.getElementById('stealBtn');
+      banner.classList.toggle('hidden', !state.stealMode);
+      if (state.stealMode) {
+        document.getElementById('stealTeamName').textContent = state.teams[state.activeTeam].name;
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 border border-yellow-300 text-white hover:bg-rose-500 transition shadow';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-900/70 border border-blue-500/50 text-blue-100 hover:bg-blue-800 transition';
+      }
+    }
+
+    function renderStrikes() {
+      const wrap = document.getElementById('strikeIndicators');
+      wrap.innerHTML = [1, 2, 3].map(n => {
+        const active = state.strikes >= n;
+        return `
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-lg border-2 ${
+            active
+              ? 'bg-rose-600 border-rose-200 text-white shadow-[0_0_12px_rgba(244,63,94,0.75)]'
+              : 'bg-[#030b2b] border-blue-700/60 text-blue-700/60'
+          }">X</span>
+        `;
+      }).join('');
+    }
+
+    function triggerStrike() {
+      sfxBuzzer();
+      if (!state.stealMode) {
+        state.strikes = Math.min(3, state.strikes + 1);
+      }
+      renderStrikes();
+
+      const countToShow = state.stealMode ? 1 : state.strikes;
+      const overlay = document.getElementById('strikeOverlay');
+      const box = document.getElementById('strikeOverlayBox');
+      box.innerHTML = Array.from({ length: countToShow }, () =>
+        `<div class="strike-x w-24 h-28 sm:w-36 sm:h-40 flex items-center justify-center text-7xl sm:text-9xl strike-pop">X</div>`
+      ).join('');
+      overlay.classList.remove('hidden');
+
+      clearTimeout(strikeTimer);
+      strikeTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        if (!state.stealMode && state.strikes === 3) {
+          state.stealMode = true;
+          state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+          updateTeamUI();
+          updateStealUI();
+        }
+      }, 1150);
+    }
+
+    function clearStrikes() {
+      state.strikes = 0;
+      renderStrikes();
+    }
+
+    function selectPrompt(idx) {
+      state.currentPromptIndex = Math.max(0, Math.min(state.prompts.length - 1, idx));
+      state.strikes = 0;
+      state.stealMode = false;
+      renderBoard();
+    }
+
+    function changePrompt(delta) {
+      const next = (state.currentPromptIndex + delta + state.prompts.length) % state.prompts.length;
+      selectPrompt(next);
+    }
+
+    function nextRoundClean() { changePrompt(1); }
+
+    function resetCurrentRound() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return;
+      prompt.answers.forEach((_, idx) => {
+        delete state.revealed[`${state.currentPromptIndex}|${idx}`];
+      });
+      state.strikes = 0;
+      state.stealMode = false;
+      renderBoard();
+    }
+
+    function resetAllScores() {
+      state.teams[0].score = 0;
+      state.teams[1].score = 0;
+      updateTeamUI();
+    }
+
+    function crownWinner() {
+      const [t0, t1] = state.teams;
+      const msg = t0.score === t1.score
+        ? `It's a Tie! (${t0.score} pts)`
+        : t0.score > t1.score
+          ? `${t0.name} (${t0.score} pts)`
+          : `${t1.name} (${t1.score} pts)`;
+      document.getElementById('winnerText').textContent = msg;
+      document.getElementById('winnerBanner').classList.remove('hidden');
+      sfxFanfare();
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#ffcc00', '#1545c4', '#38bdf8', '#34d399', '#ff2e4c', '#ffffff'];
+      const pieces = Array.from({ length: 150 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4.5,
+        vx: (Math.random() - 0.5) * 2.8,
+        rot: Math.random() * Math.PI
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.08;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 180) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.key >= '1' && e.key <= '5') toggleReveal(Number(e.key) - 1);
+      else if (e.key.toLowerCase() === 'x') triggerStrike();
+      else if (e.key.toLowerCase() === 's') toggleStealMode();
+      else if (e.key === 'ArrowRight') changePrompt(1);
+      else if (e.key === 'ArrowLeft') changePrompt(-1);
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function init() {
+      state.prompts = buildDemoPrompts();
+      populatePromptDropdown();
+      updateDemoToggleUI();
+      updateSubtitle();
+      renderBoard();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
